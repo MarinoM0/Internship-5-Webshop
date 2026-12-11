@@ -93,6 +93,9 @@ namespace Webshop
                     case "1":
                         PrikaziNarudzbe();
                         break;
+                    case "2":
+                        NovaNarudzba();
+                        break;
                     case "4":
                         radi = false;
                         break;
@@ -258,6 +261,145 @@ namespace Webshop
             {
                 Console.WriteLine(narudzba);
             }
+        }
+
+        static void NovaNarudzba()
+        {
+            Console.WriteLine("Kupci:");
+            foreach (Kupac k in kupci)
+            {
+                Console.WriteLine(k);
+            }
+
+            Kupac? kupac = null;
+            while (kupac == null)
+            {
+                Console.Write("Id kupca: ");
+                if (int.TryParse(Console.ReadLine(), out int idKupca))
+                {
+                    kupac = PronadiKupca(idKupca);
+                }
+
+                if (kupac == null)
+                {
+                    Console.WriteLine("Kupac s tim id-em ne postoji.");
+                }
+            }
+
+            List<StavkaNarudzbe> stavke = new List<StavkaNarudzbe>();
+            while (true)
+            {
+                Console.WriteLine();
+                PrikaziProizvode();
+                Console.Write("Id proizvoda (0 za kraj): ");
+                if (!int.TryParse(Console.ReadLine(), out int idProizvoda))
+                {
+                    Console.WriteLine("Neispravan unos.");
+                    continue;
+                }
+
+                if (idProizvoda == 0)
+                {
+                    break;
+                }
+
+                Proizvod? proizvod = PronadiProizvod(idProizvoda);
+                if (proizvod == null)
+                {
+                    Console.WriteLine("Proizvod s tim id-em ne postoji.");
+                    continue;
+                }
+
+                bool vecDodan = false;
+                foreach (StavkaNarudzbe stavka in stavke)
+                {
+                    if (stavka.Proizvod == proizvod)
+                    {
+                        vecDodan = true;
+                    }
+                }
+
+                if (vecDodan)
+                {
+                    Console.WriteLine("Taj proizvod je vec dodan u narudzbu.");
+                    continue;
+                }
+
+                Console.Write("Kolicina: ");
+                if (!int.TryParse(Console.ReadLine(), out int kolicina) || kolicina <= 0)
+                {
+                    Console.WriteLine("Kolicina mora biti cijeli broj veci od 0.");
+                    continue;
+                }
+
+                if (kolicina > proizvod.KolicinaNaStanju)
+                {
+                    Console.WriteLine($"Nema dovoljno na stanju. Dostupno: {proizvod.KolicinaNaStanju}");
+                    continue;
+                }
+
+                stavke.Add(new StavkaNarudzbe(proizvod, kolicina));
+                Console.WriteLine("Stavka je dodana.");
+            }
+
+            if (stavke.Count == 0)
+            {
+                Console.WriteLine("Narudzba nema stavki i nije kreirana.");
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine($"Kupac: {kupac.Ime} {kupac.Prezime}");
+            decimal ukupno = 0;
+            foreach (StavkaNarudzbe stavka in stavke)
+            {
+                Console.WriteLine($"{stavka.Proizvod.Naziv} x {stavka.Kolicina} = {stavka.UkupnaCijena} EUR");
+                ukupno += stavka.UkupnaCijena;
+            }
+            Console.WriteLine($"Ukupno: {ukupno} EUR");
+
+            Console.Write("Potvrdi narudzbu (d/n): ");
+            string? potvrda = Console.ReadLine();
+            if (potvrda != "d" && potvrda != "D")
+            {
+                Console.WriteLine("Narudzba je odbacena.");
+                return;
+            }
+
+            foreach (StavkaNarudzbe stavka in stavke)
+            {
+                stavka.Proizvod.SmanjiStanje(stavka.Kolicina);
+            }
+
+            Narudzba narudzba = new Narudzba(kupac, stavke);
+            narudzbe.Add(narudzba);
+
+            Console.WriteLine("Narudzba je kreirana:");
+            Console.WriteLine(narudzba);
+        }
+
+        static Kupac? PronadiKupca(int id)
+        {
+            foreach (Kupac kupac in kupci)
+            {
+                if (kupac.Id == id)
+                {
+                    return kupac;
+                }
+            }
+            return null;
+        }
+
+        static Proizvod? PronadiProizvod(int id)
+        {
+            foreach (Proizvod proizvod in proizvodi)
+            {
+                if (proizvod.Id == id)
+                {
+                    return proizvod;
+                }
+            }
+            return null;
         }
 
         static void DodajPocetneProizvode()

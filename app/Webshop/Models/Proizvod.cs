@@ -19,6 +19,11 @@
             KolicinaNaStanju = kolicinaNaStanju;
         }
 
+        public void SmanjiStanje(int kolicina)
+        {
+            KolicinaNaStanju -= kolicina;
+        }
+
         public override string ToString()
         {
             return $"[{Id}] {Naziv} | {Kategorija} | {Cijena} EUR | na stanju: {KolicinaNaStanju}";
