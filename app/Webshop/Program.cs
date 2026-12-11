@@ -5,10 +5,13 @@ namespace Webshop
     internal class Program
     {
         static List<Proizvod> proizvodi = new List<Proizvod>();
+        static List<Kupac> kupci = new List<Kupac>();
+        static List<Narudzba> narudzbe = new List<Narudzba>();
 
         static void Main(string[] args)
         {
             DodajPocetneProizvode();
+            DodajPocetneKupce();
 
             bool radi = true;
             while (radi)
@@ -24,6 +27,9 @@ namespace Webshop
                 {
                     case "1":
                         IzbornikProizvoda();
+                        break;
+                    case "2":
+                        IzbornikNarudzbi();
                         break;
                     case "3":
                         radi = false;
@@ -58,6 +64,34 @@ namespace Webshop
                         break;
                     case "3":
                         PretraziProizvode();
+                        break;
+                    case "4":
+                        radi = false;
+                        break;
+                    default:
+                        Console.WriteLine("Neispravan odabir.");
+                        break;
+                }
+            }
+        }
+
+        static void IzbornikNarudzbi()
+        {
+            bool radi = true;
+            while (radi)
+            {
+                Console.WriteLine();
+                Console.WriteLine("1 - Prikaz svih narudzbi");
+                Console.WriteLine("2 - Nova narudzba");
+                Console.WriteLine("3 - Promjena statusa narudzbe");
+                Console.WriteLine("4 - Povratak na prethodni izbornik");
+                Console.Write("Odabir: ");
+                string? odabir = Console.ReadLine();
+
+                switch (odabir)
+                {
+                    case "1":
+                        PrikaziNarudzbe();
                         break;
                     case "4":
                         radi = false;
@@ -212,12 +246,33 @@ namespace Webshop
             }
         }
 
+        static void PrikaziNarudzbe()
+        {
+            if (narudzbe.Count == 0)
+            {
+                Console.WriteLine("Nema narudzbi.");
+                return;
+            }
+
+            foreach (Narudzba narudzba in narudzbe)
+            {
+                Console.WriteLine(narudzba);
+            }
+        }
+
         static void DodajPocetneProizvode()
         {
             proizvodi.Add(new Proizvod("Tipkovnica", Kategorija.Periferija, 50, 12));
             proizvodi.Add(new Proizvod("Mis", Kategorija.Periferija, 19.99m, 30));
             proizvodi.Add(new Proizvod("Monitor", Kategorija.Elektronika, 150, 5));
             proizvodi.Add(new Proizvod("Win11", Kategorija.Software, 29.99m, 100));
+        }
+
+        static void DodajPocetneKupce()
+        {
+            kupci.Add(new Kupac("Marino", "Maric"));
+            kupci.Add(new Kupac("Marko", "Maric"));
+            kupci.Add(new Kupac("Ivan", "Ivic"));
         }
     }
 }
