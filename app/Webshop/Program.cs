@@ -56,6 +56,9 @@ namespace Webshop
                     case "2":
                         DodajProizvod();
                         break;
+                    case "3":
+                        PretraziProizvode();
+                        break;
                     case "4":
                         radi = false;
                         break;
@@ -139,6 +142,73 @@ namespace Webshop
                         Console.WriteLine("Neispravan odabir.");
                         break;
                 }
+            }
+        }
+
+        static void PretraziProizvode()
+        {
+            Console.WriteLine("1 - Pretrazivanje po nazivu");
+            Console.WriteLine("2 - Pretrazivanje po kategoriji");
+            Console.Write("Odabir: ");
+            string? odabir = Console.ReadLine();
+
+            switch (odabir)
+            {
+                case "1":
+                    PretraziPoNazivu();
+                    break;
+                case "2":
+                    PretraziPoKategoriji();
+                    break;
+                default:
+                    Console.WriteLine("Neispravan odabir.");
+                    break;
+            }
+        }
+
+        static void PretraziPoNazivu()
+        {
+            Console.Write("Unesi naziv ili dio naziva: ");
+            string? pojam = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(pojam))
+            {
+                Console.WriteLine("Pojam za pretrazivanje ne smije biti prazan.");
+                return;
+            }
+
+            bool pronaden = false;
+            foreach (Proizvod proizvod in proizvodi)
+            {
+                if (proizvod.Naziv.ToLower().Contains(pojam.ToLower()))
+                {
+                    Console.WriteLine(proizvod);
+                    pronaden = true;
+                }
+            }
+
+            if (!pronaden)
+            {
+                Console.WriteLine("Nema proizvoda s tim nazivom.");
+            }
+        }
+
+        static void PretraziPoKategoriji()
+        {
+            Kategorija kategorija = UnosKategorije();
+
+            bool pronaden = false;
+            foreach (Proizvod proizvod in proizvodi)
+            {
+                if (proizvod.Kategorija == kategorija)
+                {
+                    Console.WriteLine(proizvod);
+                    pronaden = true;
+                }
+            }
+
+            if (!pronaden)
+            {
+                Console.WriteLine("Nema proizvoda u toj kategoriji.");
             }
         }
 
