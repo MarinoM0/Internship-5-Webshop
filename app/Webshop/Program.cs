@@ -53,6 +53,9 @@ namespace Webshop
                     case "1":
                         PrikaziProizvode();
                         break;
+                    case "2":
+                        DodajProizvod();
+                        break;
                     case "4":
                         radi = false;
                         break;
@@ -74,6 +77,68 @@ namespace Webshop
             foreach (Proizvod proizvod in proizvodi)
             {
                 Console.WriteLine(proizvod);
+            }
+        }
+
+        static void DodajProizvod()
+        {
+            Console.Write("Naziv: ");
+            string? naziv = Console.ReadLine();
+            while (string.IsNullOrWhiteSpace(naziv))
+            {
+                Console.Write("Naziv ne smije biti prazan. Naziv: ");
+                naziv = Console.ReadLine();
+            }
+
+            Kategorija kategorija = UnosKategorije();
+
+            Console.Write("Cijena: ");
+            decimal cijena;
+            while (!decimal.TryParse(Console.ReadLine(), out cijena) || cijena <= 0)
+            {
+                Console.Write("Cijena mora biti broj veci od 0. Cijena: ");
+            }
+
+            Console.Write("Kolicina na stanju: ");
+            int kolicina;
+            while (!int.TryParse(Console.ReadLine(), out kolicina) || kolicina < 0)
+            {
+                Console.Write("Kolicina mora biti cijeli broj, 0 ili veci. Kolicina na stanju: ");
+            }
+
+            Proizvod proizvod = new Proizvod(naziv, kategorija, cijena, kolicina);
+            proizvodi.Add(proizvod);
+
+            Console.WriteLine("Proizvod je dodan:");
+            Console.WriteLine(proizvod);
+        }
+
+        static Kategorija UnosKategorije()
+        {
+            while (true)
+            {
+                Console.WriteLine("Kategorija:");
+                Console.WriteLine("1 - Elektronika");
+                Console.WriteLine("2 - Periferija");
+                Console.WriteLine("3 - Software");
+                Console.WriteLine("4 - Ostalo");
+                Console.Write("Odabir: ");
+                string? odabir = Console.ReadLine();
+
+                switch (odabir)
+                {
+                    case "1":
+                        return Kategorija.Elektronika;
+                    case "2":
+                        return Kategorija.Periferija;
+                    case "3":
+                        return Kategorija.Software;
+                    case "4":
+                        return Kategorija.Ostalo;
+                    default:
+                        Console.WriteLine("Neispravan odabir.");
+                        break;
+                }
             }
         }
 
