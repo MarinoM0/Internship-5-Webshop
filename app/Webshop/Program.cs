@@ -16,7 +16,7 @@ namespace Webshop
             bool radi = true;
             while (radi)
             {
-                Console.WriteLine();
+                Console.Clear();
                 Console.WriteLine("1 - Proizvodi");
                 Console.WriteLine("2 - Narudzbe");
                 Console.WriteLine("3 - Izlaz iz programa");
@@ -36,6 +36,7 @@ namespace Webshop
                         break;
                     default:
                         Console.WriteLine("Neispravan odabir.");
+                        Pauza();
                         break;
                 }
             }
@@ -46,7 +47,7 @@ namespace Webshop
             bool radi = true;
             while (radi)
             {
-                Console.WriteLine();
+                Console.Clear();
                 Console.WriteLine("1 - Prikaz svih proizvoda");
                 Console.WriteLine("2 - Dodavanje proizvoda");
                 Console.WriteLine("3 - Pretrazivanje proizvoda");
@@ -72,6 +73,11 @@ namespace Webshop
                         Console.WriteLine("Neispravan odabir.");
                         break;
                 }
+
+                if (radi)
+                {
+                    Pauza();
+                }
             }
         }
 
@@ -80,7 +86,7 @@ namespace Webshop
             bool radi = true;
             while (radi)
             {
-                Console.WriteLine();
+                Console.Clear();
                 Console.WriteLine("1 - Prikaz svih narudzbi");
                 Console.WriteLine("2 - Nova narudzba");
                 Console.WriteLine("3 - Promjena statusa narudzbe");
@@ -96,12 +102,20 @@ namespace Webshop
                     case "2":
                         NovaNarudzba();
                         break;
+                    case "3":
+                        PromijeniStatusNarudzbe();
+                        break;
                     case "4":
                         radi = false;
                         break;
                     default:
                         Console.WriteLine("Neispravan odabir.");
                         break;
+                }
+
+                if (radi)
+                {
+                    Pauza();
                 }
             }
         }
@@ -378,6 +392,88 @@ namespace Webshop
             Console.WriteLine(narudzba);
         }
 
+        static void PromijeniStatusNarudzbe()
+        {
+            if (narudzbe.Count == 0)
+            {
+                Console.WriteLine("Nema narudzbi.");
+                return;
+            }
+
+            PrikaziNarudzbe();
+            Console.Write("Id narudzbe: ");
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Console.WriteLine("Neispravan unos.");
+                return;
+            }
+
+            Narudzba? narudzba = PronadiNarudzbu(id);
+            if (narudzba == null)
+            {
+                Console.WriteLine("Narudzba s tim id-em ne postoji.");
+                return;
+            }
+
+            if (narudzba.Status == StatusNarudzbe.Otkazano)
+            {
+                Console.WriteLine("Otkazana narudzba se ne moze mijenjati.");
+                return;
+            }
+
+            StatusNarudzbe noviStatus = UnosStatusa();
+            if (noviStatus == narudzba.Status)
+            {
+                Console.WriteLine("Narudzba vec ima taj status.");
+                return;
+            }
+
+            narudzba.PromijeniStatus(noviStatus);
+            Console.WriteLine("Status je promijenjen:");
+            Console.WriteLine(narudzba);
+        }
+
+        static StatusNarudzbe UnosStatusa()
+        {
+            while (true)
+            {
+                Console.WriteLine("Novi status:");
+                Console.WriteLine("1 - U obradi");
+                Console.WriteLine("2 - Poslano");
+                Console.WriteLine("3 - Dostavljeno");
+                Console.WriteLine("4 - Otkazano");
+                Console.Write("Odabir: ");
+                string? odabir = Console.ReadLine();
+
+                switch (odabir)
+                {
+                    case "1":
+                        return StatusNarudzbe.UObradi;
+                    case "2":
+                        return StatusNarudzbe.Poslano;
+                    case "3":
+                        return StatusNarudzbe.Dostavljeno;
+                    case "4":
+                        return StatusNarudzbe.Otkazano;
+                    default:
+                        Console.WriteLine("Neispravan odabir.");
+                        break;
+                }
+            }
+        }
+
+        static Narudzba? PronadiNarudzbu(int id)
+        {
+            foreach (Narudzba narudzba in narudzbe)
+            {
+                if (narudzba.Id == id)
+                {
+                    return narudzba;
+                }
+            }
+            return null;
+        }
+
         static Kupac? PronadiKupca(int id)
         {
             foreach (Kupac kupac in kupci)
@@ -415,6 +511,13 @@ namespace Webshop
             kupci.Add(new Kupac("Marino", "Maric"));
             kupci.Add(new Kupac("Marko", "Maric"));
             kupci.Add(new Kupac("Ivan", "Ivic"));
+        }
+
+        static void Pauza()
+        {
+            Console.WriteLine();
+            Console.Write("Pritisni bilo koju tipku za nastavak...");
+            Console.ReadKey();
         }
     }
 }

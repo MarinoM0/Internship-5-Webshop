@@ -32,6 +32,19 @@
             }
         }
 
+        public void PromijeniStatus(StatusNarudzbe noviStatus)
+        {
+            if (noviStatus == StatusNarudzbe.Otkazano)
+            {
+                foreach (StavkaNarudzbe stavka in Stavke)
+                {
+                    stavka.Proizvod.PovecajStanje(stavka.Kolicina);
+                }
+            }
+
+            Status = noviStatus;
+        }
+
         private string StatusTekst()
         {
             if (Status == StatusNarudzbe.UObradi)
