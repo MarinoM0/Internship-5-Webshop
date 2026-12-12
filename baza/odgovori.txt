@@ -1,0 +1,40 @@
+1. Što je indeks i kako ubrzava upit? Navedite dva stupca u svojoj bazi na koja biste stavili indeks i objasnite zašto baš na njih.
+
+Indeks je struktura koja ubrzava pretragu tablice jer su vrijednosti indeksiranog stupca sortirane i svaka zna gdje se nalazi njen redak.
+Stavio bih ga na narudzba.datum_kupnje jer se narudžbe često traže po datumu i na stavka_narudzbe.proizvod_id jer se preko njega stavke spajaju s proizvodima.
+
+
+
+2. Objasnite kardinalnost na primjeru iz svoje baze. Na kojem stupcu indeks ima smisla, a na kojem (npr. status narudžbe) često ne pomaže i zašto?
+
+Kardinalnost je koliko različitih vrijednosti ima stupac. Npr. kupac.email ima visoku, svaki email je drugačiji, pa indeks odmah nađe točno jednog kupca i tu ima smisla.
+narudzba.status ima samo 4 vrijednosti, pa svaki status ima otprilike četvrtinu narudžbi. Kad baza ionako mora vratiti četvrtinu tablice, brže joj je pročitati sve redom nego skakati po indeksu, pa ga najčešće ni ne koristi.
+
+
+
+3. Čemu služi EXPLAIN ANALYZE? Što znači Seq Scan, a što Index Scan u planu izvršavanja i kako po planu vidite da je indeks stvarno pomogao?
+
+EXPLAIN ANALYZE stvarno pokrene upit i pokaže kako ga je baza izvršila i koliko je trajalo.
+Seq Scan znači da je baza pročitala cijelu tablicu redak po redak. Index Scan znači da je preko indeksa otišla samo na retke koji joj trebaju.
+Da je indeks pomogao vidim po tome da u planu piše Index Scan (ili Bitmap Index Scan) s imenom mog indeksa i da je Execution Time manji. Kod C1 je prije bio Seq Scan od oko 0.30 ms, a poslije Bitmap Index Scan od oko 0.17 ms.
+
+
+
+4. Zašto ne bi dodali indexe na sve stupce, je li bi to ubrzalo rad cijele baze? Što se događa s INSERT i UPDATE operacijama kad tablica ima puno indeksa?
+
+Ne bi ubrzalo, ubrzalo bi samo neke SELECT-e. Svaki indeks zauzima mjesto i mora se ažurirati kod svakog INSERT-a, UPDATE-a i DELETE-a, pa s puno indeksa pisanje u tablicu postaje sporije.
+Pola tih indeksa se ionako nikad ne bi koristilo. Indeks ima smisla samo na stupcima koji se stvarno koriste u WHERE, JOIN ili ORDER BY.
+
+
+
+5. Što je transakcija? Navedite konkretan primjer u ovom webshopu gdje je transakcija obavezna.
+
+Transakcija je grupa operacija koje se izvrše ili sve ili nijedna. Ako nešto pukne usred nje, sve se vraća kako je bilo.
+U webshopu je obavezna kod nove narudžbe: unosi se narudžba, pa stavke, a trigger svakoj stavci smanjuje stanje. Ako treća stavka nema dovoljno na stanju, bez transakcije bi ostala polovična narudžba, a prva dva proizvoda bi već imala smanjeno stanje, s transakcijom se poništi cijela narudžba.
+
+
+
+6. Čemu služe VACUUM i autovacuum i zašto uopće nastaju „mrtvi“ redci u bazi?
+
+Kad Postgres radi UPDATE, ne prepisuje stari redak nego napravi novu verziju, a stara ostane jer ju neka druga transakcija možda još čita. DELETE redak samo označi kao obrisan. Te stare verzije su mrtvi redci, zauzimaju mjesto i usporavaju čitanje.
+VACUUM ih čisti da se to mjesto može ponovno koristiti, a autovacuum to radi sam u pozadini kad ih se skupi dovoljno.
