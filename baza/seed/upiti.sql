@@ -1,3 +1,4 @@
+--1
 SELECT
     n.id AS narudzba_id,
     k.ime,
@@ -69,3 +70,34 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql;
+
+
+
+
+-- C1
+-- Optimizirana verzija je brza jer usporeduje sam stupac s rasponom datuma umjesto rezultata funkcije,pa baza moze koristiti indeks na datum_kupnje.
+-- EXPLAIN ANALYZE prije: Seq Scan ~0.30 ms
+-- EXPLAIN ANALYZE poslije: Bitmap Index Scan na idx_narudzba_datum_kupnje ~0.17 ms
+-- Originalni upit i s indeksom ostaje Seq Scan (~0.28 ms), jer indeks ne moze iskoristiti kad je stupac unutar funkcije.
+
+CREATE INDEX IF NOT EXISTS idx_narudzba_datum_kupnje ON narudzba (datum_kupnje);
+
+SELECT *
+FROM narudzba
+WHERE datum_kupnje >= '2025-01-01'
+  AND datum_kupnje < '2026-01-01';
+
+-- C2
+-- Optimizirana verzija brza jer tablice spaja jednom (JOIN + GROUP BY) umjesto da za svaki od 2000 proizvoda posebno pretrazuje sve stavke
+-- EXPLAIN ANALYZE prije: SubPlan s Seq Scanom na stavka_narudzbe ~127 ms
+-- EXPLAIN ANALYZE poslije: Hash Right Join ~2 ms
+-- Indeks na proizvod_id i originalni upit ubrzava na ~4 ms - svaki od 2000 podupita koristi indeks umjesto Seq Scana
+
+
+CREATE INDEX IF NOT EXISTS idx_stavka_narudzbe_proizvod_id ON stavka_narudzbe (proizvod_id);
+
+SELECT p.naziv, COUNT(s.id) AS broj_prodaja
+FROM proizvod p
+LEFT JOIN stavka_narudzbe s ON s.proizvod_id = p.id
+GROUP BY p.id, p.naziv
+ORDER BY broj_prodaja DESC;
